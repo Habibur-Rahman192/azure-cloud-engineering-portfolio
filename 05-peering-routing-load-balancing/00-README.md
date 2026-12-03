@@ -122,7 +122,7 @@ I planned two address ranges that do not overlap: `10.10.0.0/16` for management 
 
 **Screenshot**
 
-!\[VNet peering showing Connected and Fully Synchronized](./01-vnet-peering-connected-fully-synchronized.png)
+![VNet peering showing Connected and Fully Synchronized](./01-vnet-peering-connected-fully-synchronized.png)
 
 **What I Learned**
 
@@ -138,11 +138,11 @@ I deployed `vm-az104-lin02` and `vm-az104-lin03` into `snet-workload` with no pu
 
 **Screenshot**
 
-!\[VM creation error saying the size is not available in UK South for this subscription](./02-vm02-create-size-not-available-for-subscription.png)
+![VM creation error saying the size is not available in UK South for this subscription](./02-vm02-create-size-not-available-for-subscription.png)
 
-!\[VM size picker showing Copilot suggested sizes](./03-vm-size-picker-copilot-suggestions.png)
+![VM size picker showing Copilot suggested sizes](./03-vm-size-picker-copilot-suggestions.png)
 
-!\[VM size picker with the B-series sizes listed as not available](./04-vm-size-picker-b-series-not-available.png)
+![VM size picker with the B-series sizes listed as not available](./04-vm-size-picker-b-series-not-available.png)
 
 **Observation**
 
@@ -158,7 +158,7 @@ Once the VMs were deployed, I used Resource Graph Explorer to list each VM with 
 
 **Screenshot**
 
-!\[Resource Graph results listing the three VMs with their VNet and subnet](./05-resource-graph-vms-by-vnet-and-subnet.png)
+![Resource Graph results listing the three VMs with their VNet and subnet](./05-resource-graph-vms-by-vnet-and-subnet.png)
 
 **Result**
 
@@ -178,7 +178,7 @@ nc -vz -w 5 10.20.1.4 22
 
 **Screenshot**
 
-!\[VM01 netcat test to VM02 port 22 succeeded](./06-vm01-nc-port-22-to-vm02-succeeded.png)
+![VM01 netcat test to VM02 port 22 succeeded](./06-vm01-nc-port-22-to-vm02-succeeded.png)
 
 **Result**
 
@@ -194,9 +194,9 @@ I created a route table called `rt-az104-lab` in UK South and associated it with
 
 **Screenshot**
 
-!\[Create Route Table page for rt-az104-lab](./07-create-route-table-rt-az104-lab.png)
+![Create Route Table page for rt-az104-lab](./07-create-route-table-rt-az104-lab.png)
 
-!\[Route table associated with snet-management](./08-route-table-associated-with-snet-management.png)
+![Route table associated with snet-management](./08-route-table-associated-with-snet-management.png)
 
 **Why This Matters**
 
@@ -216,11 +216,11 @@ nc -zv 10.20.1.4 22
 
 **Screenshot**
 
-!\[Route Block-10.20.1.0 with next hop type None](./09-route-block-10-20-1-0-24-next-hop-none.png)
+![Route Block-10.20.1.0 with next hop type None](./09-route-block-10-20-1-0-24-next-hop-none.png)
 
-!\[VM01 effective routes showing the user route above the default routes](./10-vm01-effective-routes-with-user-route.png)
+![VM01 effective routes showing the user route above the default routes](./10-vm01-effective-routes-with-user-route.png)
 
-!\[VM01 netcat test to VM02 port 22 timed out](./11-vm01-nc-port-22-to-vm02-timed-out.png)
+![VM01 netcat test to VM02 port 22 timed out](./11-vm01-nc-port-22-to-vm02-timed-out.png)
 
 **What I Learned**
 
@@ -240,9 +240,9 @@ timeout 3 bash -c '</dev/tcp/10.20.1.4/22' \&\& echo OPEN || echo CLOSED
 
 **Screenshot**
 
-!\[VM01 TCP check to VM02 port 22 returned OPEN](./12-vm01-tcp-port-22-to-vm02-open.png)
+![VM01 TCP check to VM02 port 22 returned OPEN](./12-vm01-tcp-port-22-to-vm02-open.png)
 
-!\[VM01 effective routes with no user route listed](./13-vm01-effective-routes-no-user-route.png)
+![VM01 effective routes with no user route listed](./13-vm01-effective-routes-no-user-route.png)
 
 **Result**
 
@@ -275,11 +275,11 @@ curl http://10.20.1.5
 
 **Screenshot**
 
-!\[VM02 Run Command output returning vm-az104-lin02](./14-vm02-python-http-server-started.png)
+![VM02 Run Command output returning vm-az104-lin02](./14-vm02-python-http-server-started.png)
 
-!\[VM03 Run Command output returning vm-az104-lin03](./15-vm03-python-http-server-started.png)
+![VM03 Run Command output returning vm-az104-lin03](./15-vm03-python-http-server-started.png)
 
-!\[VM01 reaching both backends directly](./16-vm01-curl-vm02-and-vm03-directly.png)
+![VM01 reaching both backends directly](./16-vm01-curl-vm02-and-vm03-directly.png)
 
 **Key Detail**
 
@@ -295,9 +295,9 @@ I created `LB-az104-int` as an internal Standard Load Balancer with the frontend
 
 **Screenshot**
 
-!\[Add backend pool page with VM02 and VM03 selected](./17-lb-backend-pool-create-vm02-and-vm03.png)
+![Add backend pool page with VM02 and VM03 selected](./17-lb-backend-pool-create-vm02-and-vm03.png)
 
-!\[Backend pool listing both VMs with a rules count of 0](./18-lb-backend-pool-rules-count-0.png)
+![Backend pool listing both VMs with a rules count of 0](./18-lb-backend-pool-rules-count-0.png)
 
 **Observation**
 
@@ -313,11 +313,11 @@ I checked where `nsg-az104-lab` was applied and which rules it had. Traffic from
 
 **Screenshot**
 
-!\[nsg-az104-lab associated with snet-management and snet-workload](./19-nsg-az104-lab-associated-subnets.png)
+![nsg-az104-lab associated with snet-management and snet-workload](./19-nsg-az104-lab-associated-subnets.png)
 
-!\[vm-az104-lin03-nsg attached to the VM03 network interface](./20-vm03-nsg-attached-to-network-interface.png)
+![vm-az104-lin03-nsg attached to the VM03 network interface](./20-vm03-nsg-attached-to-network-interface.png)
 
-!\[nsg-az104-lab inbound and outbound security rules](./21-nsg-az104-lab-security-rules.png)
+![nsg-az104-lab inbound and outbound security rules](./21-nsg-az104-lab-security-rules.png)
 
 **Key Detail**
 
@@ -335,11 +335,11 @@ I also tried pinging the frontend IP from VM02. It showed 100 percent packet los
 
 **Screenshot**
 
-!\[Ping from VM02 to the frontend IP with 100 percent packet loss](./22-vm02-ping-lb-frontend-100-percent-loss.png)
+![Ping from VM02 to the frontend IP with 100 percent packet loss](./22-vm02-ping-lb-frontend-100-percent-loss.png)
 
-!\[Backend pool now showing a rules count of 1](./23-lb-backend-pool-rules-count-1.png)
+![Backend pool now showing a rules count of 1](./23-lb-backend-pool-rules-count-1.png)
 
-!\[Load-balancing rule with port 80 and backend port 69](./24-lb-rule-backend-port-69.png)
+![Load-balancing rule with port 80 and backend port 69](./24-lb-rule-backend-port-69.png)
 
 **What I Learned**
 
@@ -365,11 +365,11 @@ for i in $(seq 1 30); do curl -s --max-time 3 http://10.20.1.10; done | sort | u
 
 **Screenshot**
 
-!\[Load-balancing rule health status with both backends Up](./25-lb-rule-health-both-backends-up.png)
+![Load-balancing rule health status with both backends Up](./25-lb-rule-health-both-backends-up.png)
 
-!\[VM01 request to the frontend IP returning vm-az104-lin03](./26-vm01-curl-lb-frontend-returns-lin03.png)
+![VM01 request to the frontend IP returning vm-az104-lin03](./26-vm01-curl-lb-frontend-returns-lin03.png)
 
-!\[30 requests through the load balancer answered by both backends](./27-vm01-curl-30-requests-both-backends-respond.png)
+![30 requests through the load balancer answered by both backends](./27-vm01-curl-30-requests-both-backends-respond.png)
 
 **Result**
 
@@ -389,9 +389,9 @@ for i in 1 2 3 4 5 6; do curl -s --max-time 3 http://10.20.1.10; done
 
 **Screenshot**
 
-!\[Load-balancing rule health status listing only vm-az104-lin02](./28-lb-rule-health-vm03-off-only-lin02-listed.png)
+![Load-balancing rule health status listing only vm-az104-lin02](./28-lb-rule-health-vm03-off-only-lin02-listed.png)
 
-!\[Six requests through the load balancer all answered by vm-az104-lin02](./29-vm01-curl-six-requests-all-lin02.png)
+![Six requests through the load balancer all answered by vm-az104-lin02](./29-vm01-curl-six-requests-all-lin02.png)
 
 **Observation**
 
@@ -426,11 +426,11 @@ done
 
 **Screenshot**
 
-!\[VM03 port 80 no longer listening and local curl refused](./30-vm03-http-service-stopped-connection-refused.png)
+![VM03 port 80 no longer listening and local curl refused](./30-vm03-http-service-stopped-connection-refused.png)
 
-!\[Load-balancing rule health status with VM02 Up and VM03 Down](./31-lb-rule-health-lin02-up-lin03-down.png)
+![Load-balancing rule health status with VM02 Up and VM03 Down](./31-lb-rule-health-lin02-up-lin03-down.png)
 
-!\[Request loop from VM01 answered by vm-az104-lin02](./32-vm01-curl-loop-brace-range-printed-literally.png)
+![Request loop from VM01 answered by vm-az104-lin02](./32-vm01-curl-loop-brace-range-printed-literally.png)
 
 **Why This Matters**
 
@@ -446,11 +446,11 @@ I used Connection troubleshoot in Network Watcher to test from VM01 to VM02 and 
 
 **Screenshot**
 
-!\[Connection troubleshoot from VM01 to VM02 with every test passing](./33-connection-troubleshoot-vm01-to-vm02-reachable.png)
+![Connection troubleshoot from VM01 to VM02 with every test passing](./33-connection-troubleshoot-vm01-to-vm02-reachable.png)
 
-!\[Connection troubleshoot from VM01 to VM03 showing Unreachable and No Connection](./34-connection-troubleshoot-vm01-to-vm03-unreachable.png)
+![Connection troubleshoot from VM01 to VM03 showing Unreachable and No Connection](./34-connection-troubleshoot-vm01-to-vm03-unreachable.png)
 
-!\[Connection troubleshoot from VM01 to VM03 showing Reachable](./35-connection-troubleshoot-vm01-to-vm03-reachable.png)
+![Connection troubleshoot from VM01 to VM03 showing Reachable](./35-connection-troubleshoot-vm01-to-vm03-reachable.png)
 
 **Observation**
 
@@ -466,7 +466,7 @@ I did not deploy a Public Load Balancer. I read how one works and checked the pr
 
 **Screenshot**
 
-!\[Standard Load Balancer pricing, regional tier](./36-standard-load-balancer-pricing.png)
+![Standard Load Balancer pricing, regional tier](./36-standard-load-balancer-pricing.png)
 
 **Key Detail**
 
@@ -555,4 +555,3 @@ The biggest lessons I took away were:
 
 * Reading the pricing page before deploying
 * Avoiding resources I did not need
-
