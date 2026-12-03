@@ -4,7 +4,7 @@
 
 > A hands-on Azure lab where I explored VNet peering, user-defined routes, an internal Standard Load Balancer and the Azure tools I used to troubleshoot them.
 
-\---
+---
 
 <a id="table-of-contents"></a>
 
@@ -36,7 +36,7 @@
 * [Key Takeaways](#key-takeaways)
 * [Skills Practiced](#skills-practiced)
 
-\---
+---
 
 <a id="why-i-built-this-lab"></a>
 
@@ -128,7 +128,7 @@ I planned two address ranges that do not overlap: `10.10.0.0/16` for management 
 
 Overlapping address ranges stop VNets being peered, so the planning has to happen first. Peering is also non-transitive: if A is peered with B and B with C, A cannot reach C unless I peer them directly.
 
-\---
+---
 
 <a id="step-2"></a>
 
@@ -146,9 +146,9 @@ I deployed `vm-az104-lin02` and `vm-az104-lin03` into `snet-workload` with no pu
 
 **Observation**
 
-The error was `NotAvailableForSubscription` for `Standard\_D2s\_v3` in UK South. The B-series sizes I searched for were also in the "Size not available" group, and some were marked as retiring soon.
+The error was `NotAvailableForSubscription` for `Standard_D2s_v3` in UK South. The B-series sizes I searched for were also in the "Size not available" group, and some were marked as retiring soon.
 
-\---
+---
 
 <a id="step-3"></a>
 
@@ -164,7 +164,7 @@ Once the VMs were deployed, I used Resource Graph Explorer to list each VM with 
 
 VM01 is in `vnet-az104-lab` and `snet-management`. VM02 and VM03 are in `vnet-az104-peer` and `snet-workload`.
 
-\---
+---
 
 <a id="step-4"></a>
 
@@ -184,7 +184,7 @@ nc -vz -w 5 10.20.1.4 22
 
 The connection to `10.20.1.4` on port 22 succeeded. This only tests that the port is open. I did not log in to the VM.
 
-\---
+---
 
 <a id="step-5"></a>
 
@@ -202,7 +202,7 @@ I created a route table called `rt-az104-lab` in UK South and associated it with
 
 A route table does nothing until it is associated with a subnet. Every VM in that subnet then follows its routes.
 
-\---
+---
 
 <a id="step-6"></a>
 
@@ -226,7 +226,7 @@ nc -zv 10.20.1.4 22
 
 The effective routes list shows the user route as the source for `10.20.1.0/24` with next hop `None`. The port test then timed out, so the route stopped the traffic even though the peering was still connected.
 
-\---
+---
 
 <a id="step-7"></a>
 
@@ -235,7 +235,7 @@ The effective routes list shows the user route as the source for `10.20.1.0/24` 
 I removed the temporary route and tested again. This time I used a plain bash check instead of `nc`.
 
 ```bash
-timeout 3 bash -c '</dev/tcp/10.20.1.4/22' \&\& echo OPEN || echo CLOSED
+timeout 3 bash -c '</dev/tcp/10.20.1.4/22' && echo OPEN || echo CLOSED
 ```
 
 **Screenshot**
@@ -248,7 +248,7 @@ timeout 3 bash -c '</dev/tcp/10.20.1.4/22' \&\& echo OPEN || echo CLOSED
 
 The check returned `OPEN`. The later effective routes screenshot shows only default routes, and `rt-az104-lab` is still associated with the NIC's subnet.
 
-\---
+---
 
 <a id="step-8"></a>
 
@@ -259,7 +259,7 @@ To give the load balancer something to balance, I started a simple Python web se
 ```bash
 cd /tmp
 hostname > index.html
-setsid nohup python3 -m http.server 80 >/dev/null 2>\&1 \&
+setsid nohup python3 -m http.server 80 >/dev/null 2>&1 &
 sleep 1; curl -s http://localhost
 ```
 
@@ -285,7 +285,7 @@ curl http://10.20.1.5
 
 Returning the hostname makes it easy to see which VM answered a request later. The direct tests show that VM01 can reach both backends without the load balancer.
 
-\---
+---
 
 <a id="step-9"></a>
 
@@ -303,7 +303,7 @@ I created `LB-az104-int` as an internal Standard Load Balancer with the frontend
 
 Both VMs show as running in the pool, but the rules count is 0. That means no load-balancing rule was using the pool yet.
 
-\---
+---
 
 <a id="step-10"></a>
 
@@ -323,7 +323,7 @@ I checked where `nsg-az104-lab` was applied and which rules it had. Traffic from
 
 The NSG is associated with two subnets and no network interfaces. It has an inbound rule allowing TCP 80 from the `AzureLoadBalancer` service tag, an inbound rule allowing TCP 80 from `10.10.0.0/16`, and an outbound rule allowing port 80. The VMs also have their own NSGs on their network interfaces, so there are two layers to check.
 
-\---
+---
 
 <a id="step-11"></a>
 
@@ -345,7 +345,7 @@ I also tried pinging the frontend IP from VM02. It showed 100 percent packet los
 
 Ping was not a useful test here, because the load balancer rule handles TCP traffic on a port. The real fault was in the rule: the frontend port was 80 but the backend port was 69, so the load balancer was forwarding to a port nothing was listening on.
 
-\---
+---
 
 <a id="step-12"></a>
 
@@ -375,7 +375,7 @@ for i in $(seq 1 30); do curl -s --max-time 3 http://10.20.1.10; done | sort | u
 
 Both backends answered through `10.20.1.10`: 28 responses came from `vm-az104-lin02` and 2 from `vm-az104-lin03`. The split is not even. The load balancer chooses a backend using a hash of the connection details, so it is not strict round robin, and a small sample from one client can lean one way.
 
-\---
+---
 
 <a id="step-13"></a>
 
@@ -397,7 +397,7 @@ for i in 1 2 3 4 5 6; do curl -s --max-time 3 http://10.20.1.10; done
 
 The health panel only listed `vm-az104-lin02`, which was Up. The panel says no information is shown for a VM that is not operational. All six requests were answered by VM02.
 
-\---
+---
 
 <a id="step-14"></a>
 
@@ -436,7 +436,7 @@ done
 
 VM03 was still powered on, but the health probe marked it Down with a TCP probe timeout, and the request I sent was answered by VM02. This shows the probe checks the service, not just whether the VM is running. The loop printed `Request {1..10}:` once instead of counting, because the shell used by Run Command did not expand the range. I used `seq` for the later test.
 
-\---
+---
 
 <a id="step-15"></a>
 
@@ -456,7 +456,7 @@ I used Connection troubleshoot in Network Watcher to test from VM01 to VM02 and 
 
 In the unreachable run, the NSG checks passed and the next hop was `VirtualNetworkPeering` with a system route. Only the connectivity test and the destination port check failed. That pattern points to the destination port or the service, not to routing or the NSG. It lines up with VM03's web service being stopped. The third run, against VM03 again, shows Reachable.
 
-\---
+---
 
 <a id="step-16"></a>
 
@@ -472,7 +472,7 @@ I did not deploy a Public Load Balancer. I read how one works and checked the pr
 
 The pricing page lists `£0.019` per hour for the first 5 rules, plus `£0.004` per GB of data processed. My own calculation is about £13.70 for 30 days if the load balancer is left running, which is more than my £10 monthly budget. That is why I time-box load balancer labs.
 
-\---
+---
 
 <a id="challenges-during-the-lab"></a>
 
