@@ -2,11 +2,11 @@
 
 A hands-on portfolio documenting my 18-week programme to pass the **Microsoft AZ-104 (Azure Administrator)** exam and move from Service Desk Analyst to **Cloud Engineer**.
 
-Every week combines a practical lab, a knowledge check, an incident-ticket troubleshooting exercise, and redacted evidence. The labs build towards one enterprise-style project, **Northstar Office Services**: a small-business Azure environment for roughly 15 staff (management, finance, general).
+Every week combines a practical lab, a knowledge check, an incident-ticket troubleshooting exercise, and redacted evidence. The labs build towards one enterprise-style project, a small-business Azure environment for roughly 15 staff (management, finance, general).
 
 ## About
 
-- **Background:** Service Desk Analyst with around 2 years of IT support experience
+- **Background:** Service Desk Analyst with around 6+ years of IT support experience
 - **Goal:** Pass AZ-104 and become competitive for Cloud Engineer roles
 - **Study pattern:** Weekends only (Saturday lab session, optional Sunday review)
 - **Timeline:** 14 Nov 2026 to 13 Mar 2027, plus buffer weekends
