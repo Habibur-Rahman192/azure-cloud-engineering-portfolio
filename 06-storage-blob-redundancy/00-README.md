@@ -16,21 +16,21 @@
 * [Architecture](#architecture)
 * [Implementation](#implementation)
 
-  * [Step 1 - Estimate the Storage Cost](#step-1)
-  * [Step 2 - Check RBAC on the Storage Account](#step-2)
-  * [Step 3 - Upload a Test File to the docs Container](#step-3)
-  * [Step 4 - Confirm Anonymous Access Is Blocked](#step-4)
-  * [Step 5 - Change the Access Tier](#step-5)
-  * [Step 6 - Review Soft Delete and Versioning](#step-6)
-  * [Step 7 - Create a Stored Access Policy](#step-7)
-  * [Step 8 - Try a Container SAS URL](#step-8)
-  * [Step 9 - Generate a Blob SAS with the Policy](#step-9)
-  * [Step 10 - Test the SAS URL](#step-10)
-  * [Step 11 - Revoke Access by Editing the Policy](#step-11)
-  * [Step 12 - Copy Files with AzCopy](#step-12)
-  * [Step 13 - Compare Redundancy Options](#step-13)
-  * [Step 14 - Check Object Replication](#step-14)
-  * [Step 15 - Review Access Keys](#step-15)
+  * [Step 1 - Estimate the Storage Cost](#step-1---estimate-the-storage-cost)
+  * [Step 2 - Check RBAC on the Storage Account](#step-2---check-rbac-on-the-storage-account)
+  * [Step 3 - Upload a Test File to the docs Container](#step-3---upload-a-test-file-to-the-docs-container)
+  * [Step 4 - Confirm Anonymous Access Is Blocked](#step-4---confirm-anonymous-access-is-blocked)
+  * [Step 5 - Change the Access Tier](#step-5---change-the-access-tier)
+  * [Step 6 - Review Soft Delete and Versioning](#step-6---review-soft-delete-and-versioning)
+  * [Step 7 - Create a Stored Access Policy](#step-7---create-a-stored-access-policy)
+  * [Step 8 - Try a Container SAS URL](#step-8---try-a-container-sas-url)
+  * [Step 9 - Generate a Blob SAS with the Policy](#step-9---generate-a-blob-sas-with-the-policy)
+  * [Step 10 - Test the SAS URL](#step-10---test-the-sas-url)
+  * [Step 11 - Revoke Access by Editing the Policy](#step-11---revoke-access-by-editing-the-policy)
+  * [Step 12 - Copy Files with AzCopy](#step-12---copy-files-with-azcopy)
+  * [Step 13 - Compare Redundancy Options](#step-13---compare-redundancy-options)
+  * [Step 14 - Check Object Replication](#step-14---check-object-replication)
+  * [Step 15 - Review Access Keys](#step-15---review-access-keys)
 * [Challenges During the Lab](#challenges-during-the-lab)
 * [Key Takeaways](#key-takeaways)
 * [Skills Practiced](#skills-practiced)
@@ -73,6 +73,7 @@ The goal was simple:
 |Container|`docs`|
 |Test blob|`Confidential data.txt`|
 |Portal authentication method|`Access key`|
+|RBAC roles on the account|`Owner` (inherited), `Storage Blob Data Contributor` (assigned at the storage account through a group)|
 |Pricing estimate|`Block Blob Storage`, `Standard`, `General Purpose V2`, `Flat Namespace`, `Hot`, `LRS`, `1000 GB`|
 |Data protection|Soft delete for blobs and containers, versioning with versions deleted after `3` days|
 |Stored access policy|`sap-read-1h` (permissions `rl`, `10:30:00` to `11:30:00` on `12/12/2026`)|
@@ -125,15 +126,17 @@ The Storage Accounts line shows £15.58 monthly and £186.95 annually. This is a
 
 ### Step 2 - Check RBAC on the Storage Account
 
-I opened Access Control (IAM) on the storage account and looked at the role assignments for my user.
+I opened Access Control (IAM) on the storage account and checked the role assignments that apply to my user. I wanted to understand which roles let me manage the account and which let me work with the data inside it.
 
 **Screenshot**
 
 ![Role assignments for my user on the storage account](./02iam-storage-blob-data-contributor.png)
 
-**Key Detail**
+**What I Learned**
 
-There are three assignments. Owner is inherited from the subscription and from a management group. The third is a Storage Blob Data Contributor role assigned at this resource through a group. The role and group names are cut off in the screenshot.
+There are three assignments. Owner is inherited from the subscription and from a management group. The third is a Storage Blob Data Contributor role assigned at this resource through a group, and the names are cut off in the screenshot.
+
+Owner manages the account itself, such as its settings and keys. It is not a data role. Storage Blob Data Contributor is the data role. It allows read, write and delete on containers and blobs when I sign in with Microsoft Entra ID. I did not need it for the steps in this lab. The portal was using the access key (see Step 3), and the SAS URL and the AzCopy upload used SAS. I would need it to browse the blobs with my Entra account instead of the key.
 
 ---
 
@@ -141,7 +144,7 @@ There are three assignments. Owner is inherited from the subscription and from a
 
 ### Step 3 - Upload a Test File to the docs Container
 
-I opened the `docs` container and uploaded `Confidential data.txt`. The portal was using the access key as its authentication method.
+A container holds blobs, a bit like a folder holds files. I opened the `docs` container and uploaded `Confidential data.txt`, a small text file. The portal was using the access key as its authentication method, and it offered a link to switch to my Microsoft Entra user account instead.
 
 **Screenshot**
 
@@ -157,7 +160,7 @@ The blob is listed as a Block blob with tier Hot (Inferred) and lease state Avai
 
 ### Step 4 - Confirm Anonymous Access Is Blocked
 
-I opened the plain blob URL in a browser with no token.
+I wanted to be sure the file was private by default. I opened the plain blob URL in a browser with no token.
 
 **Screenshot**
 
@@ -173,7 +176,7 @@ The request failed with `PublicAccessNotPermitted`. The message says public acce
 
 ### Step 5 - Change the Access Tier
 
-I selected the blob and used Change tier to move it from Hot to Cool.
+Hot is meant for data that is used often. Cool costs less to store, but it is meant for data that is read less often. I selected the blob and used Change tier to move it from Hot to Cool.
 
 **Screenshot**
 
@@ -181,7 +184,7 @@ I selected the blob and used Change tier to move it from Hot to Cool.
 
 **Why This Matters**
 
-The portal warns that changing the access tier may result in additional charges. Choosing a tier is a cost decision as well as a technical one.
+The portal warns that changing the access tier may result in additional charges. Choosing a tier is a cost decision as well as a technical one. The Versions tab in Step 6 shows the blob in the Cool tier afterwards.
 
 ---
 
@@ -189,7 +192,7 @@ The portal warns that changing the access tier may result in additional charges.
 
 ### Step 6 - Review Soft Delete and Versioning
 
-On the Data protection page, soft delete for blobs and containers is turned on. Versioning is also turned on, with versions deleted after 3 days. I then opened the Versions tab on the blob.
+On the Data protection page, soft delete for blobs and containers is turned on. Soft delete keeps deleted items for a set period so they can be recovered. Versioning is also turned on, and it keeps earlier versions of a blob when it is overwritten. I set versions to be deleted after 3 days so old versions do not build up and cost money. I then opened the Versions tab on the blob.
 
 **Screenshot**
 
@@ -207,7 +210,7 @@ The Versions tab lists one version, created at 10:23:26 am, in the Cool tier. Th
 
 ### Step 7 - Create a Stored Access Policy
 
-On the `docs` container I opened Access policy and used a policy called `sap-read-1h`.
+A stored access policy keeps the permissions and the start and expiry times in one place on the container. Any SAS that points to it takes its settings from the policy, so I can change or end access later by editing the policy. On the `docs` container I opened Access policy and used a policy called `sap-read-1h`.
 
 **Screenshot**
 
@@ -239,7 +242,7 @@ The request failed with `AuthenticationFailed` and "Signature did not match". Th
 
 ### Step 9 - Generate a Blob SAS with the Policy
 
-On the blob I opened Generate SAS. I chose Key 1 as the signing key and `sap-read-1h` as the stored access policy.
+A SAS is a URL with a token that gives limited access to a blob without sharing the account key. On the blob I opened Generate SAS. I chose Key 1 as the signing key and `sap-read-1h` as the stored access policy.
 
 **Screenshot**
 
@@ -314,7 +317,7 @@ The folder held `Azcopyfile.txt` (0 bytes) and `Confidential data.txt` (63 bytes
 
 ### Step 13 - Compare Redundancy Options
 
-On the Redundancy page of the storage account I opened the redundancy list to compare the options.
+Redundancy decides how many copies of the data Azure keeps and where. LRS keeps copies in one datacentre. ZRS spreads them across availability zones in the region. GRS copies the data to a paired region. GZRS combines zones with a second region, and the RA versions add read access to the second copy. On the Redundancy page of the storage account I opened the list to compare the options.
 
 **Screenshot**
 
@@ -346,7 +349,7 @@ The page shows "No replication policies found" for objects copied from this acco
 
 ### Step 15 - Review Access Keys
 
-I opened Access keys to see how they are shown. I did not reveal or copy the values.
+Access keys give full access to everything in the storage account, so they need careful handling. I opened Access keys to see how they are shown. I did not reveal or copy the values.
 
 **Screenshot**
 
@@ -380,6 +383,7 @@ The biggest lessons I took away were:
 * Anonymous access was blocked at account level, so a plain URL could not read the blob
 * A SAS linked to a stored access policy takes its permissions and times from the policy
 * Editing the policy ended access without a new token
+* Owner manages the account but is not a data role, so blob data access comes from a data role such as Storage Blob Data Contributor, a SAS or the access key
 * RBAC, SAS tokens and access keys are different ways to reach storage, and each needs careful handling
 * Access tiers and versioning retention both affect cost
 * Error messages contain useful detail, such as the string to sign and the valid time frame
