@@ -4,7 +4,7 @@
 
 > A hands-on Azure lab where I explored blob access tiers, versioning, SAS tokens, stored access policies, redundancy options and AzCopy in a UK South storage account.
 
----
+\---
 
 <a id="table-of-contents"></a>
 
@@ -35,7 +35,7 @@
 * [Key Takeaways](#key-takeaways)
 * [Skills Practiced](#skills-practiced)
 
----
+\---
 
 <a id="why-i-built-this-lab"></a>
 
@@ -114,13 +114,13 @@ I used the Azure Pricing Calculator to price a storage account in UK South. I ch
 
 **Screenshot**
 
-![Pricing calculator estimate for Hot LRS storage in UK South](./01pricing-calculator-storage-lrs-uk-south.png)
+!\[Pricing calculator estimate for Hot LRS storage in UK South](./01pricing-calculator-storage-lrs-uk-south.png)
 
 **Observation**
 
 The Storage Accounts line shows £15.58 monthly and £186.95 annually. This is an estimate for 1000 GB. My lab account only holds test files.
 
----
+\---
 
 <a id="step-2"></a>
 
@@ -130,15 +130,15 @@ I opened Access Control (IAM) on the storage account and checked the role assign
 
 **Screenshot**
 
-![Role assignments for my user on the storage account](./02iam-storage-blob-data-contributor.png)
+!\[Role assignments for my user on the storage account](./02iam-storage-blob-data-contributor.png)
 
 **What I Learned**
 
-There are three assignments. Owner is inherited from the subscription and from a management group. The third is a Storage Blob Data Contributor role assigned at this resource through a group, and the names are cut off in the screenshot.
+There are three assignments. Owner is inherited from the subscription and from a management group. The third is a Storage Blob Data Contributor role assigned at this resource through a group.
 
 Owner manages the account itself, such as its settings and keys. It is not a data role. Storage Blob Data Contributor is the data role. It allows read, write and delete on containers and blobs when I sign in with Microsoft Entra ID. I did not need it for the steps in this lab. The portal was using the access key (see Step 3), and the SAS URL and the AzCopy upload used SAS. I would need it to browse the blobs with my Entra account instead of the key.
 
----
+\---
 
 <a id="step-3"></a>
 
@@ -148,13 +148,13 @@ A container holds blobs, a bit like a folder holds files. I opened the `docs` co
 
 **Screenshot**
 
-![The docs container with the test file listed](./03docs-container-test-file-uploaded.png)
+!\[The docs container with the test file listed](./03docs-container-test-file-uploaded.png)
 
 **Result**
 
 The blob is listed as a Block blob with tier Hot (Inferred) and lease state Available. Its size shows as 0, and it was last modified on 12/12/2026 at 10:23:26.
 
----
+\---
 
 <a id="step-4"></a>
 
@@ -164,13 +164,13 @@ I wanted to be sure the file was private by default. I opened the plain blob URL
 
 **Screenshot**
 
-![Browser error showing public access is not permitted](./04anonymous-access-denied.png)
+!\[Browser error showing public access is not permitted](./04anonymous-access-denied.png)
 
 **Result**
 
 The request failed with `PublicAccessNotPermitted`. The message says public access is not permitted on this storage account, so the block is set at account level.
 
----
+\---
 
 <a id="step-5"></a>
 
@@ -180,13 +180,13 @@ Hot is meant for data that is used often. Cool costs less to store, but it is me
 
 **Screenshot**
 
-![Change tier panel with Cool selected](./05change-tier-hot-to-cool.png)
+!\[Change tier panel with Cool selected](./05change-tier-hot-to-cool.png)
 
 **Why This Matters**
 
 The portal warns that changing the access tier may result in additional charges. Choosing a tier is a cost decision as well as a technical one. The Versions tab in Step 6 shows the blob in the Cool tier afterwards.
 
----
+\---
 
 <a id="step-6"></a>
 
@@ -196,15 +196,15 @@ On the Data protection page, soft delete for blobs and containers is turned on. 
 
 **Screenshot**
 
-![Data protection page with versioning enabled](./06blob-versioning-enabled.png)
+!\[Data protection page with versioning enabled](./06blob-versioning-enabled.png)
 
-![Versions tab for the blob](./07blob-versions-view.png)
+!\[Versions tab for the blob](./07blob-versions-view.png)
 
 **Observation**
 
 The Versions tab lists one version, created at 10:23:26 am, in the Cool tier. The page text says every write to a blob creates a new version, so the retention setting affects cost.
 
----
+\---
 
 <a id="step-7"></a>
 
@@ -214,13 +214,13 @@ A stored access policy keeps the permissions and the start and expiry times in o
 
 **Screenshot**
 
-![Stored access policy sap-read-1h on the docs container](./08stored-access-policy-sap-read-1h.png)
+!\[Stored access policy sap-read-1h on the docs container](./08stored-access-policy-sap-read-1h.png)
 
 **Key Detail**
 
 The policy has permissions `rl` (read and list). It starts at 10:30:00 am and expires at 11:30:00 am on 12/12/2026. It is set on the container, not on a single blob.
 
----
+\---
 
 <a id="step-8"></a>
 
@@ -230,13 +230,13 @@ I tried a SAS URL for the `docs` container that used `si=sap-read-1h` and `sr=c`
 
 **Screenshot**
 
-![Container SAS URL returning an authentication error](./09container-sas-signature-error-access-denied.png)
+!\[Container SAS URL returning an authentication error](./09container-sas-signature-error-access-denied.png)
 
 **Observation**
 
-The request failed with `AuthenticationFailed` and "Signature did not match". The string to sign in the error listed `/blob/staz104lab123456/$root` instead of `docs`. My URL had no `restype=container&comp=list`, so Azure may have treated `docs` as a blob in the root container. I have not confirmed that. I moved on to a blob-level SAS.
+The request failed with `AuthenticationFailed` and "Signature did not match". The string to sign in the error listed `/blob/staz104lab123456/$root` instead of `docs`. My URL had no `restype=container\&comp=list`, so Azure may have treated `docs` as a blob in the root container. I have not confirmed that. I moved on to a blob-level SAS.
 
----
+\---
 
 <a id="step-9"></a>
 
@@ -246,13 +246,13 @@ A SAS is a URL with a token that gives limited access to a blob without sharing 
 
 **Screenshot**
 
-![Generate SAS panel using the stored access policy](./10generate-blob-sas-with-policy.png)
+!\[Generate SAS panel using the stored access policy](./10generate-blob-sas-with-policy.png)
 
 **Key Detail**
 
 The permissions and the start and expiry fields are greyed out, so they come from the policy. I used HTTPS only and left Allowed IP addresses empty. The token contains `si=sap-read-1h` and `sr=b`.
 
----
+\---
 
 <a id="step-10"></a>
 
@@ -262,13 +262,13 @@ I opened the blob SAS URL in the browser.
 
 **Screenshot**
 
-![Browser showing the file content through the SAS URL](./11sas-url-works-version-2-content.png)
+!\[Browser showing the file content through the SAS URL](./11sas-url-works-version-2-content.png)
 
 **Result**
 
 The browser showed the file text: "Azure AZ-104 Storage Lab", "Version 2" and "Testing blob versioning."
 
----
+\---
 
 <a id="step-11"></a>
 
@@ -278,40 +278,40 @@ I edited `sap-read-1h` and changed the expiry time to 10:31:00 on 12/12/2026. I 
 
 **Screenshot**
 
-![Editing the policy expiry time](./12edit-policy-expiry-short.png)
+!\[Editing the policy expiry time](./12edit-policy-expiry-short.png)
 
-![SAS URL rejected after the policy change](./13sas-expired-access-revoked.png)
+!\[SAS URL rejected after the policy change](./13sas-expired-access-revoked.png)
 
 **Result**
 
 The request failed with "Signature not valid in the specified time frame". The error reports a start of 10:30:00 GMT, an expiry of 10:31:00 GMT and a current time of 10:42:19 GMT. I did not generate a new token. Changing the policy was enough to end access.
 
----
+\---
 
 <a id="step-12"></a>
 
 ### Step 12 - Copy Files with AzCopy
 
-I ran a short PowerShell script from my local lab folder. It lists the local files, then runs AzCopy. The `\*` copies the contents of the folder, and `--recursive=true` includes any subfolders. The script asks me to paste a container SAS URL, so the URL is not saved in the script.
+I ran a short PowerShell script from my local lab folder. It lists the local files, then runs AzCopy. The `\\\*` copies the contents of the folder, and `--recursive=true` includes any subfolders. The script asks me to paste a container SAS URL, so the URL is not saved in the script.
 
 ```powershell
-$Source = "C:\Github\azure-cloud-engineering-portfolio\06-storage-blob-redundancy"
+$Source = "C:\\Github\\azure-cloud-engineering-portfolio\\06-storage-blob-redundancy"
 $SasUrl = Read-Host "Paste your NEW container SAS URL"
 
 Get-ChildItem $Source
 
-azcopy copy "$Source\*" $SasUrl --recursive=true
+azcopy copy "$Source\\\*" $SasUrl --recursive=true
 ```
 
 **Screenshot**
 
-![AzCopy copying two files to the container](./14azcopy-copy-to-container.png)
+!\[AzCopy copying two files to the container](./14azcopy-copy-to-container.png)
 
 **Result**
 
 The folder held `Azcopyfile.txt` (0 bytes) and `Confidential data.txt` (63 bytes). AzCopy reported 2 transfers completed, 0 failed and 63 bytes transferred.
 
----
+\---
 
 <a id="step-13"></a>
 
@@ -321,13 +321,13 @@ Redundancy decides how many copies of the data Azure keeps and where. LRS keeps 
 
 **Screenshot**
 
-![Redundancy options list for the storage account](./15redundancy-options-compare.png)
+!\[Redundancy options list for the storage account](./15redundancy-options-compare.png)
 
 **Observation**
 
 The list shows LRS, GRS, RA-GRS and ZRS, with GZRS and RA-GZRS greyed out. The primary location is UK South. This screenshot shows the options only. It does not show a saved change.
 
----
+\---
 
 <a id="step-14"></a>
 
@@ -337,13 +337,13 @@ I opened Object replication on the storage account to see whether any replicatio
 
 **Screenshot**
 
-![Object replication page with no policies](./16object-replication-no-rules.png)
+!\[Object replication page with no policies](./16object-replication-no-rules.png)
 
 **Result**
 
 The page shows "No replication policies found" for objects copied from this account and for objects copied into it. The page describes replication as asynchronous copying from a source account to a destination account.
 
----
+\---
 
 <a id="step-15"></a>
 
@@ -353,13 +353,13 @@ Access keys give full access to everything in the storage account, so they need 
 
 **Screenshot**
 
-![Access keys page with values hidden](./17access-keys-not-copied.png)
+!\[Access keys page with values hidden](./17access-keys-not-copied.png)
 
 **Key Detail**
 
 Both key1 and key2 show a last rotated date of 12/12/2026. The key values and connection strings are hidden. The page advises keeping keys in a secure location such as Azure Key Vault.
 
----
+\---
 
 <a id="challenges-during-the-lab"></a>
 
@@ -440,3 +440,4 @@ The biggest lessons I took away were:
 
 * Estimating storage cost with the Pricing Calculator
 * Thinking about tier and versioning cost before leaving them on
+
